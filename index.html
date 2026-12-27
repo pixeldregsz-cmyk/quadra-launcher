@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quadra</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#244f86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quadra">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100dvh;
+    background: #244f86 radial-gradient(circle, rgba(255,255,255,.18) 1px, transparent 1px);
+    background-size: auto, 18px 18px;
+    font-family: -apple-system, system-ui, sans-serif; color: #fff;
+    padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 24px);
+  }
+  h1 { font-size: 34px; margin: 4px 0 2px; letter-spacing: .5px; }
+  .sub { opacity: .85; font-size: 15px; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  button.tool {
+    appearance: none; border: 2px solid #111; border-radius: 14px;
+    background: #e8e0c8; color: #14213d; font-size: 20px; font-weight: 700;
+    padding: 26px 10px; min-height: 92px; box-shadow: 0 4px 0 #111; cursor: pointer;
+  }
+  button.tool:active { transform: translateY(3px); box-shadow: 0 1px 0 #111; }
+  button.tool.wide { grid-column: 1 / -1; background: #ffd75e; font-size: 24px; min-height: 104px; }
+  .wallet { margin-top: 26px; background: rgba(0,0,0,.25); border-radius: 14px; padding: 16px; }
+  .wallet p { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+  .wallet .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .wallet button {
+    appearance: none; border: 2px solid #fff; border-radius: 999px; background: transparent;
+    color: #fff; font-size: 16px; font-weight: 600; padding: 12px 18px; cursor: pointer;
+  }
+  .wallet button.on { background: #fff; color: #244f86; }
+  .note { margin-top: 18px; font-size: 14px; line-height: 1.5; opacity: .9; }
+</style>
+</head>
+<body>
+  <h1>quadra</h1>
+  <div class="sub">a personal computer for base — phone edition</div>
+  <div class="grid" id="tools"></div>
+
+  <div class="wallet">
+    <p><strong>Open tools in:</strong> pick your wallet app once. Buttons then deep-link straight into its browser, where connect works.</p>
+    <div class="row" id="wallets"></div>
+  </div>
+
+  <p class="note">Add this page to your home screen from Safari (Share → Add to Home Screen) and it runs full-screen like an app. Quadra's own WalletConnect is broken on their end, so wallet-browser deep links are the route that connects.</p>
+
+<script>
+  var BASE = "https://quadracomputer.xyz";
+  var TOOLS = [
+    { label: "Open Quadra", path: "/", wide: true },
+    { label: "Swap", path: "/?do=swap" },
+    { label: "Markets", path: "/?do=markets" },
+    { label: "Stocks", path: "/?do=stocks" },
+    { label: "Launch coin", path: "/?do=launch" },
+    { label: "Coins", path: "/?do=coins" },
+    { label: "Traders", path: "/?do=traders" },
+    { label: "Chat", path: "/?do=chat" },
+    { label: "Send", path: "/?do=send" },
+    { label: "Desk", path: "/desk" },
+    { label: "Wallet", path: "/?do=wallet" },
+    { label: "Terminal", path: "/?do=terminal" },
+    { label: "Docs", path: "/?do=docs" }
+  ];
+  var WALLETS = [
+    { id: "metamask", label: "MetaMask" },
+    { id: "coinbase", label: "Coinbase Wallet" },
+    { id: "trust", label: "Trust" },
+    { id: "direct", label: "Safari direct" }
+  ];
+  function linkFor(path, wallet) {
+    var url = BASE + path;
+    if (wallet === "metamask") return "https://metamask.app.link/dapp/quadracomputer.xyz" + path;
+    if (wallet === "coinbase") return "https://go.cb-w.com/dapp?cb_url=" + encodeURIComponent(url);
+    if (wallet === "trust") return "https://link.trustwallet.com/open_url?coin_id=60&url=" + encodeURIComponent(url);
+    return url;
+  }
+  var wallet = localStorage.getItem("quadra-wallet") || "metamask";
+  function render() {
+    var grid = document.getElementById("tools");
+    grid.innerHTML = "";
+    TOOLS.forEach(function (t) {
+      var b = document.createElement("button");
+      b.className = "tool" + (t.wide ? " wide" : "");
+      b.textContent = t.label;
+      b.onclick = function () { window.location.href = linkFor(t.path, wallet); };
+      grid.appendChild(b);
+    });
+    var row = document.getElementById("wallets");
+    row.innerHTML = "";
+    WALLETS.forEach(function (w) {
+      var b = document.createElement("button");
+      b.textContent = w.label;
+      if (w.id === wallet) b.className = "on";
+      b.onclick = function () {
+        wallet = w.id;
+        localStorage.setItem("quadra-wallet", wallet);
+        render();
+      };
+      row.appendChild(b);
+    });
+  }
+  render();
+</script>
+</body>
+</html>
