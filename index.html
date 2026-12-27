@@ -80,7 +80,7 @@
   ];
   function linkFor(path, wallet) {
     var url = BASE + path;
-    if (wallet === "okx") return "https://www.okx.com/download?deeplink=" + encodeURIComponent("okx://wallet/dapp/url?dappUrl=" + encodeURIComponent(url));
+    if (wallet === "okx") return "okxwallet://wallet/dapp/url?dappUrl=" + encodeURIComponent(url);
     if (wallet === "metamask") return "https://metamask.app.link/dapp/quadracomputer.xyz" + path;
     if (wallet === "coinbase") return "https://go.cb-w.com/dapp?cb_url=" + encodeURIComponent(url);
     if (wallet === "trust") return "https://link.trustwallet.com/open_url?coin_id=60&url=" + encodeURIComponent(url);
